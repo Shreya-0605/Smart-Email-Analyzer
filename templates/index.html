@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Smart Email Analyzer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        :root {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #111827;
+            background-color: #f3f4f6;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at top left, #e0f2fe, #f3f4f6 50%, #e5e7eb);
+        }
+        .page {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 1.5rem;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+            padding: 1.75rem 2rem;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 1.75rem;
+        }
+        p.description {
+            margin-top: 0.25rem;
+            color: #4b5563;
+            font-size: 0.95rem;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        input[type="text"],
+        textarea {
+            width: 100%;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            padding: 0.6rem 0.75rem;
+            font: inherit;
+            box-sizing: border-box;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px #2563eb33;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 140px;
+        }
+        .field {
+            margin-bottom: 1rem;
+        }
+        .button-row {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+        button,
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 0.55rem 1.3rem;
+            font: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #ffffff;
+            box-shadow: 0 12px 25px rgba(37, 99, 235, 0.3);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8, #4338ca);
+            transform: translateY(-1px);
+            box-shadow: 0 16px 35px rgba(37, 99, 235, 0.35);
+        }
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #111827;
+        }
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+        .examples {
+            margin-top: 1rem;
+            border-top: 1px dashed #e5e7eb;
+            padding-top: 1rem;
+        }
+        .examples h2 {
+            font-size: 1rem;
+            margin: 0 0 0.5rem;
+        }
+        .example-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .example-pill {
+            font-size: 0.8rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .example-pill:hover {
+            background: #e5f2ff;
+            border-color: #2563eb;
+        }
+        .results {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid #e5e7eb;
+        }
+        .results h2 {
+            margin-top: 0;
+            font-size: 1.05rem;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.75rem;
+        }
+        .chip {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .chip-category-spam {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .chip-category-ham {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .chip-category-unknown {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        .chip-tone {
+            background: #e0f2fe;
+            color: #1d4ed8;
+        }
+        .chip-urgency {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .reply-style-box {
+            margin-top: 1rem;
+            padding: 1rem 1.1rem;
+            border-radius: 0.85rem;
+            background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+            border: 1px solid #4f46e588;
+            font-size: 0.96rem;
+            color: #111827;
+            line-height: 1.5;
+            box-shadow: 0 14px 30px rgba(79, 70, 229, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+        .reply-style-box::before {
+            content: "Recommended reply style";
+            position: absolute;
+            top: 0.35rem;
+            right: 0.9rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            font-weight: 700;
+            color: #4f46e5;
+            opacity: 0.9;
+        }
+        .status {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+        .status.error {
+            color: #b91c1c;
+        }
+        @media (max-width: 640px) {
+            .card {
+                padding: 1.25rem 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="card">
+            <h1>Smart Email Analyzer</h1>
+            <p class="description">
+                Paste an email subject and body to analyze tone, urgency, and get a suggested reply style.
+            </p>
+
+            <form id="analyzer-form">
+                <div class="field">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" placeholder="e.g. URGENT: Account Suspended" />
+                </div>
+                <div class="field">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" placeholder="Paste or type the email body here..."></textarea>
+                </div>
+                <div class="button-row">
+                    <button type="submit" class="btn btn-primary">
+                        Analyze Email
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="clear-btn">
+                        Clear
+                    </button>
+                </div>
+            </form>
+
+            <div class="examples">
+                <h2>Try an example email</h2>
+                <div class="example-list">
+                    <button type="button" class="example-pill" data-example="spam_offer">
+                        Limited-time spam offer
+                    </button>
+                    <button type="button" class="example-pill" data-example="formal_meeting">
+                        Formal meeting request
+                    </button>
+                    <button type="button" class="example-pill" data-example="friendly_catchup">
+                        Friendly catch-up
+                    </button>
+                    <button type="button" class="example-pill" data-example="payment_overdue">
+                        Payment overdue notice
+                    </button>
+                </div>
+            </div>
+
+            <div id="status" class="status"></div>
+
+            <div id="results" class="results" style="display: none;">
+                <h2>Analysis</h2>
+                <div class="result-grid">
+                    <div>
+                        <div>Category</div>
+                        <div id="res-category" class="chip chip-category-unknown"></div>
+                    </div>
+                    <div>
+                        <div>Tone</div>
+                        <div id="res-tone" class="chip chip-tone"></div>
+                    </div>
+                    <div>
+                        <div>Urgency</div>
+                        <div id="res-urgency" class="chip chip-urgency"></div>
+                    </div>
+                </div>
+                <div class="reply-style-box" id="res-reply-style"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("analyzer-form");
+        const subjectInput = document.getElementById("subject");
+        const messageInput = document.getElementById("message");
+        const statusEl = document.getElementById("status");
+        const resultsEl = document.getElementById("results");
+        const resCategory = document.getElementById("res-category");
+        const resTone = document.getElementById("res-tone");
+        const resUrgency = document.getElementById("res-urgency");
+        const resReplyStyle = document.getElementById("res-reply-style");
+
+        const examples = {
+            spam_offer: {
+                subject: "Win a free iPhone today!",
+                message:
+                    "Congratulations! You have been selected to win a brand new iPhone. " +
+                    "Click the link now to claim your prize before it expires tonight."
+            },
+            formal_meeting: {
+                subject: "Meeting schedule for tomorrow",
+                message:
+                    "Dear team,\n\nPlease find attached the agenda for tomorrow's meeting. " +
+                    "Kindly review it in advance and let me know if you have any questions.\n\nBest regards,\nManager"
+            },
+            friendly_catchup: {
+                subject: "Coffee sometime next week?",
+                message:
+                    "Hey, it's been a while! Wanna grab coffee next week and catch up? " +
+                    "Let me know what day works best for you."
+            },
+            payment_overdue: {
+                subject: "Final notice: Payment overdue",
+                message:
+                    "This is your final notice. Your payment is overdue and must be received within 24 hours " +
+                    "to avoid penalties. Please make the payment immediately."
+            }
+        };
+
+        function setStatus(message, isError = false) {
+            statusEl.textContent = message || "";
+            statusEl.classList.toggle("error", !!isError);
+        }
+
+        function renderResults(data) {
+            const category = (data.category || "unknown").toString().toLowerCase();
+            const tone = (data.tone || "").toString();
+            const urgency = (data.urgency || "").toString();
+            const replyStyle = (data.reply_style || "").toString();
+
+            resCategory.textContent = category || "-";
+            resCategory.className = "chip " + (category === "spam" ? "chip-category-spam" : category === "ham" ? "chip-category-ham" : "chip-category-unknown");
+
+            resTone.textContent = tone || "-";
+            resUrgency.textContent = urgency || "-";
+            resReplyStyle.textContent = replyStyle || "";
+
+            resultsEl.style.display = "block";
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const subject = subjectInput.value.trim();
+            const message = messageInput.value.trim();
+
+            if (!subject && !message) {
+                setStatus("Please enter at least a subject or a message.", true);
+                resultsEl.style.display = "none";
+                return;
+            }
+
+            setStatus("Analyzing email...");
+
+            try {
+                const response = await fetch("/analyze", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ subject, message })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    const errorMessage = data && data.error ? data.error : "Failed to analyze email.";
+                    setStatus(errorMessage, true);
+                    resultsEl.style.display = "none";
+                    return;
+                }
+
+                setStatus("Analysis complete.");
+                renderResults(data);
+            } catch (err) {
+                console.error(err);
+                setStatus("Unexpected error while calling the /analyze API.", true);
+                resultsEl.style.display = "none";
+            }
+        });
+
+        document.getElementById("clear-btn").addEventListener("click", () => {
+            subjectInput.value = "";
+            messageInput.value = "";
+            resultsEl.style.display = "none";
+            setStatus("");
+        });
+
+        document.querySelectorAll(".example-pill").forEach((pill) => {
+            pill.addEventListener("click", () => {
+                const key = pill.getAttribute("data-example");
+                const example = examples[key];
+                if (!example) return;
+                subjectInput.value = example.subject;
+                messageInput.value = example.message;
+                resultsEl.style.display = "none";
+                setStatus("Loaded example. Click Analyze Email to run it.");
+            });
+        });
+    </script>
+</body>
+</html>
+
